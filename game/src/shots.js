@@ -1,22 +1,22 @@
 // Deterministic screenshot scenes for VoltWord.
 // Stages the real game state for ?shot=start|play|end&seed=N so screenshots
 // show the actual UI. Uses the real rules (tryLetter) to build a believable chain.
+(function (V) {
+  const { PHASE_TITLE, PHASE_PLAY, PHASE_OVER } = V;
 
-import { PHASE_TITLE, PHASE_PLAY, PHASE_OVER } from './game.js';
-
-function applyMoves(game, moves) {
-  // moves: array of {slot, letter}
-  for (const m of moves) {
-    game.selectSlot(m.slot);
-    game.tryLetter(m.letter);
+  function applyMoves(game, moves) {
+    // moves: array of {slot, letter}
+    for (const m of moves) {
+      game.selectSlot(m.slot);
+      game.tryLetter(m.letter);
+    }
   }
-}
 
-/**
- * Set game to a named scene and return it.
- * name: 'start' | 'play' | 'end'
- */
-export function stageShot(name, game) {
+  /**
+   * Set game to a named scene and return it.
+   * name: 'start' | 'play' | 'end'
+   */
+  V.stageShot = function stageShot(name, game) {
   game.reset();
   // Force a known starting word for deterministic shots by resetting then overriding.
   // We use the real start() then rebuild from a fixed seed word by manipulating state.
@@ -128,4 +128,5 @@ export function stageShot(name, game) {
   // score/chain reflect the actual validated moves
   st.bestChain = st.chain.length;
   return st;
-}
+  };
+})(window.VoltWord = window.VoltWord || {});

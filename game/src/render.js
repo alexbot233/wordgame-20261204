@@ -2,15 +2,13 @@
 // on-screen keyboard with charge meters, chain trail, messages, and overlays
 // for title/how-to, pause, and game over.
 // All layout is in a fixed 1280x720 field scaled to the window.
+(function (V) {
+  const { FIELD, PALETTE, FONT, MONO, ROUND_SECONDS, VOWELS } = V;
+  const { PHASE_TITLE, PHASE_PLAY, PHASE_PAUSED, PHASE_OVER } = V;
 
-import { FIELD, PALETTE, FONT, MONO, ROUND_SECONDS, TRAIL_SHOW, VOWELS } from './config.js';
-import { PHASE_TITLE, PHASE_PLAY, PHASE_PAUSED, PHASE_OVER } from './game.js';
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
-export { PHASE_TITLE, PHASE_PLAY, PHASE_PAUSED, PHASE_OVER };
-
-function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-
-export function createRenderer(canvas) {
+  V.createRenderer = function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
   const view = { scale: 1, x: 0, y: 0 };
 
@@ -633,4 +631,5 @@ export function createRenderer(canvas) {
   resize();
   window.addEventListener('resize', resize);
   return { draw, toField, pickAtField };
-}
+  };
+})(window.VoltWord = window.VoltWord || {});

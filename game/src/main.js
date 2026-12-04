@@ -1,25 +1,22 @@
 // Boot and main loop for VoltWord.
 // Fixed-timestep update, renders every frame. Handles keyboard + mouse/touch input.
 // Supports ?shot=start|play|end&seed=N for deterministic screenshots.
+(function (V) {
+  const { STEP, BEST_KEY, createRandom, createGame, createInput, createRenderer, stageShot } = V;
+  const { PHASE_TITLE, PHASE_PLAY, PHASE_PAUSED, PHASE_OVER } = V;
+  const { ACTION_START, ACTION_PAUSE, ACTION_LEFT, ACTION_RIGHT, ACTION_HELP } = V;
 
-import { STEP, BEST_KEY } from './config.js';
-import { createRandom } from './random.js';
-import { createGame, PHASE_TITLE, PHASE_PLAY, PHASE_PAUSED, PHASE_OVER } from './game.js';
-import { ACTION_START, ACTION_PAUSE, ACTION_LEFT, ACTION_RIGHT, ACTION_HELP, createInput } from './input.js';
-import { createRenderer } from './render.js';
-import { stageShot } from './shots.js';
+  const MAX_FRAME = 0.25;
 
-const MAX_FRAME = 0.25;
+  const params = new URLSearchParams(window.location.search);
+  const shot = params.get('shot');
+  const seedParam = Number.parseInt(params.get('seed') ?? '', 10);
+  const seed = Number.isInteger(seedParam) ? seedParam : Math.floor(Math.random() * 4294967296);
 
-const params = new URLSearchParams(window.location.search);
-const shot = params.get('shot');
-const seedParam = Number.parseInt(params.get('seed') ?? '', 10);
-const seed = Number.isInteger(seedParam) ? seedParam : Math.floor(Math.random() * 4294967296);
-
-const canvas = document.getElementById('game');
-const status = document.getElementById('status');
-const game = createGame(createRandom(seed));
-const renderer = createRenderer(canvas);
+  const canvas = document.getElementById('game');
+  const status = document.getElementById('status');
+  const game = createGame(createRandom(seed));
+  const renderer = createRenderer(canvas);
 
 function readBest() {
   try { return Number.parseInt(window.localStorage.getItem(BEST_KEY) ?? '0', 10) || 0; }
@@ -238,5 +235,6 @@ function runGame() {
   requestAnimationFrame(frame);
 }
 
-if (shot) runShot(shot);
-else runGame();
+  if (shot) runShot(shot);
+  else runGame();
+})(window.VoltWord = window.VoltWord || {});
