@@ -1,53 +1,100 @@
-// Keyboard and pointer input. Held keys give a steering direction; one-shot presses (start or
-// restart, pause) are queued as bit flags and taken once by the loop, so a press between two
-// frames is never lost and never counted twice.
+// Keyboard and pointer input for VoltWord.
+// - Arrow Left/Right (or Tab) moves the selected letter slot.
+// - Typing A-Z attempts to morph the selected slot to that letter.
+// - Enter/Space starts or restarts; P/Escape pauses.
+// - Mouse/touch: click a letter slot to select it, click an on-screen key to type it,
+//   click buttons/panel areas for start/pause/restart.
 
-export const ACTION_CONFIRM = 1;
+export const ACTION_START = 1;
 export const ACTION_PAUSE = 2;
+export const ACTION_LEFT = 4;
+export const ACTION_RIGHT = 8;
+export const ACTION_HELP = 16;
 
-const LEFT = new Set(['ArrowLeft', 'KeyA']);
-const RIGHT = new Set(['ArrowRight', 'KeyD']);
-const CONFIRM = new Set(['Space', 'Enter']);
-const PAUSE = new Set(['KeyP', 'Escape']);
-
-export function createInput(target) {
-  let left = false;
-  let right = false;
+export function createInput(canvas) {
   let actions = 0;
+  let typed = []; // queue of letters typed
+  let pointer = null; // {x,y} in canvas pixel coords, consumed once
+  let pointerDown = false;
+
+  function queueAction(flag) { actions |= flag; }
 
   window.addEventListener('keydown', (event) => {
-    if (LEFT.has(event.code)) left = true;
-    else if (RIGHT.has(event.code)) right = true;
-    else if (CONFIRM.has(event.code)) {
-      if (!event.repeat) actions |= ACTION_CONFIRM;
-    } else if (PAUSE.has(event.code)) {
-      if (!event.repeat) actions |= ACTION_PAUSE;
-    } else return;
-    event.preventDefault();
-  });
-  window.addEventListener('keyup', (event) => {
-    if (LEFT.has(event.code)) left = false;
-    else if (RIGHT.has(event.code)) right = false;
-  });
-  // A key released while the tab is hidden never sends keyup: let go of everything on blur.
-  window.addEventListener('blur', () => {
-    left = false;
-    right = false;
-  });
-  target.addEventListener('pointerdown', () => {
-    actions |= ACTION_CONFIRM;
+    // Ignore modified shortcuts (Ctrl/Cmd/Alt) so browser shortcuts still work.
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const code = event.code;
+    if (code === 'ArrowLeft') { queueAction(ACTION_LEFT); event.preventDefault(); return; }
+    if (code === 'ArrowRight') { queueAction(ACTION_RIGHT); event.preventDefault(); return; }
+    if (code === 'Tab') {
+      // Tab cycles slots; Shift+Tab goes backward.
+      if (event.shiftKey) queueAction(ACTION_LEFT); else queueAction(ACTION_RIGHT);
+      event.preventDefault();
+      return;
+    }
+    if (code === 'Enter' || code === 'Space') {
+      if (!event.repeat) queueAction(ACTION_START);
+      event.preventDefault();
+      return;
+    }
+    if (code === 'KeyP' || code === 'Escape') {
+      if (!event.repeat) queueAction(ACTION_PAUSE);
+      event.preventDefault();
+      return;
+    }
+    if (code === 'KeyH' || code === 'F1' || (code === 'Slash' && event.shiftKey)) {
+      // H, F1, or '?' toggles help
+      if (!event.repeat) queueAction(ACTION_HELP);
+      event.preventDefault();
+      return;
+    }
+    // Letter keys (only when not holding modifiers handled above)
+    if (code.startsWith('Key') && code.length === 4) {
+      if (!event.repeat) {
+        typed.push(code.slice(3).toLowerCase());
+      }
+      event.preventDefault();
+      return;
+    }
   });
 
+  // Pointer -> record position in CSS pixels relative to canvas; renderer maps to field coords.
+  function recordPointer(event) {
+    const rect = canvas.getBoundingClientRect();
+    pointer = {
+      x: event.clientX - rect.left,
+      y: event.clientY - rect.top,
+      w: rect.width,
+      h: rect.height,
+    };
+  }
+
+  canvas.addEventListener('pointerdown', (event) => {
+    recordPointer(event);
+    pointerDown = true;
+  });
+
+  // Also support click on whole window for start convenience on title (but canvas covers it)
+  window.addEventListener('blur', () => { /* no sticky state to clear for this game */ });
+
   return {
-    /** -1 for left, 1 for right, 0 for neither or both. */
-    direction() {
-      return (right ? 1 : 0) - (left ? 1 : 0);
-    },
-    /** The one-shot presses since the last call, as ACTION_* flags. */
     takeActions() {
-      const taken = actions;
+      const a = actions;
       actions = 0;
-      return taken;
+      return a;
+    },
+    takeTyped() {
+      const t = typed;
+      typed = [];
+      return t;
+    },
+    /** Discard any queued letters (e.g. when not in play) so they don't leak across phases. */
+    clearTyped() {
+      typed = [];
+    },
+    takePointer() {
+      const p = pointer;
+      pointer = null;
+      return p;
     },
   };
 }

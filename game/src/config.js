@@ -1,61 +1,54 @@
-// Every tuning number and colour in one place. The playfield is a fixed 1280x720 logical area;
-// the renderer scales it to the window, so no rule below depends on the screen size.
+// Tuning numbers and palette for VoltWord.
+// The playfield is a fixed 1280x720 logical area; the renderer scales it to the window.
 
-export const FIELD = { width: 1280, height: 720, groundY: 664 };
+export const FIELD = { width: 1280, height: 720 };
 
-/** The simulation's fixed step, in seconds: 60 updates a second whatever the display's rate. */
 export const STEP = 1 / 60;
 
-export const PLAYER = {
-  width: 72,
-  height: 24,
-  speed: 560,
-  invulnerable: 1.5,
-};
+/** Round length in seconds. */
+export const ROUND_SECONDS = 75;
 
-export const LIVES = 3;
+/** Charges per letter at round start. Vowels get a small boost because they are needed often. */
+export const BASE_CHARGE = 2;
+export const VOWEL_CHARGE = 3;
+export const VOWELS = new Set(['a', 'e', 'i', 'o', 'u']);
 
-export const BLOCK = {
-  minWidth: 40,
-  maxWidth: 110,
-  height: 36,
-  speed: 240,
-  speedPerLevel: 30,
-  speedJitter: 90,
-  interval: 0.55,
-  intervalScale: 0.88,
-  minInterval: 0.14,
-  dodgePoints: 1,
-};
+/** Scoring. */
+export const SCORE_PER_WORD = 10;
+export const STREAK_WINDOW = 6; // seconds to keep streak alive
+export const STREAK_BONUS = [0, 0, 5, 10, 15]; // index = streak level (capped)
 
-export const COIN = {
-  size: 24,
-  speed: 190,
-  speedPerLevel: 14,
-  interval: 1.4,
-  intervalJitter: 0.8,
-  points: 10,
-};
-
-/** Seconds of play per level, and the last level: speeds and spawn rates stop growing there. */
-export const LEVEL = { seconds: 12, max: 12 };
-
-/** How many falling things can exist at once; the pool is allocated once, at boot. */
-export const POOL_SIZE = 64;
+/** How many recent words to show in the chain trail. */
+export const TRAIL_SHOW = 7;
 
 export const PALETTE = {
-  backdrop: '#11141b',
-  sky: '#1b1f2a',
-  ground: '#2a3040',
-  player: '#4fc3f7',
-  block: '#e5534b',
-  coin: '#f2c94c',
-  panel: '#252b38',
-  text: '#eef1f5',
-  muted: '#8b93a3',
+  bgTop: '#0b1020',
+  bgBottom: '#141b2d',
+  panel: '#1a2236ee',
+  panelSolid: '#1a2236',
+  panelBorder: '#2e3a57',
+  text: '#eef3ff',
+  muted: '#9aa7c2',
+  accent: '#7cf4c6',
+  accent2: '#6fb7ff',
+  gold: '#ffd86b',
+  danger: '#ff6b7a',
+  good: '#7cf4c6',
+  tile: '#232d45',
+  tileActive: '#2f3e63',
+  tileBorder: '#3a4a72',
+  keyBg: '#1f2940',
+  keyDead: '#161c2b',
+  keyText: '#dbe6ff',
+  keyDeadText: '#4a5672',
+  pip: '#7cf4c6',
+  pipEmpty: '#2a3550',
+  used: '#6fb7ff',
+  flash: '#7cf4c633',
 };
 
 export const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+export const MONO = '"SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace';
 
-/** Where the best score is kept between visits (this browser only). */
-export const BEST_KEY = 'block-dodger.best';
+/** LocalStorage key for best score (this browser only). */
+export const BEST_KEY = 'voltword.best';

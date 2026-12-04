@@ -42,3 +42,12 @@ Competition: u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01 — "Bu
 - Include a How to Play panel showing rules, controls and the wordplay twist.
 - No dates earlier than 2026-12-04 anywhere visible.
 - Model words/letter sets must be original (no copied commercial game content).
+
+Game design chosen: **VoltWord** — a word-chain puzzle where you morph a 4-letter word one letter at a time; each alphabet letter has limited battery charges (pips), so routing which letters you spend is the core strategic twist.
+
+## Playtest polish pass (2026-12-05)
+- Fixed word list quality: removed non-4-letter/duplicate entries so validation is clean.
+- Fixed input/UX bugs: cleared stray typed keys across phase changes, prevented time drain while help is open, added blur/visibility auto-pause, and made Esc/P/H/Enter behavior consistent.
+- Added always-available How to Play help overlay (H / ? button) plus Restart control; kept title rules/controls/twist visible for screenshots.
+- Improved feedback/polish: shake on invalid moves, success pulse on changed tile, clearer message pill, time warning colors, and clearer end-screen stats/reason.
+- Verified by code-path review + node syntax checks + deterministic shot staging + simulated full-round playthrough + `MAKEFUN_OUTPUT_DIR=/tmp/voltword-out node main.ts` (exit 0).
